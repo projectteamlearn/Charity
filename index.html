@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACS</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#0f1b3d;--mut:#6b7794;--br:#e2e7f2;--pri:#1f5eff;--pri2:#0b2a8a;--ok:#0e9f6e;--bad:#e02f4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#151c33;--tx:#eef1fb;--mut:#8f9bbd;--br:#263052}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#151c33;--tx:#eef1fb;--mut:#8f9bbd;--br:#263052}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;position:relative}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo i{width:100px;height:100px;border-radius:50%;font-size:50px;flex-shrink:0;overflow:hidden;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15);display:grid;place-items:center;color:#fff;font-style:normal}
+.dots{border:1px solid var(--br);background:var(--card);color:var(--tx);width:38px;height:38px;border-radius:10px;font-size:20px;cursor:pointer}
+.menu{position:absolute;right:0;top:46px;background:var(--card);border:1px solid var(--br);border-radius:10px;box-shadow:0 8px 24px #0002;z-index:5}
+.menu button{background:none;border:0;color:var(--tx);padding:12px 18px;font-size:15px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:18px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:0}
+.hero small{opacity:.8}.bal{font-size:34px;font-weight:800;margin:4px 0 12px}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px 4px;border-radius:9px;font-weight:600;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 4px #0002}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font-size:15px}
+input:focus{outline:2px solid var(--pri);border-color:transparent}
+.btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:var(--pri);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--br)}.btn.w{background:#fff;color:var(--pri2);margin-top:0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+h2{margin:0 0 4px;font-size:18px}h3{margin:0 0 10px;font-size:15px}.mut{color:var(--mut);font-size:13px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--br)}.tx:last-child{border:0}
+.tx b{display:block;font-size:14px}.in{color:var(--ok);font-weight:700}.out{color:var(--bad);font-weight:700}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--br);font-size:14px}.kv span:first-child{color:var(--mut)}
+.msg{padding:11px 14px;border-radius:10px;margin-bottom:12px;font-size:14px;font-weight:600}.msg.e{background:#e02f4a22;color:var(--bad)}.msg.s{background:#0e9f6e22;color:var(--ok)}
+.demo{font-size:11px;text-align:center;color:var(--mut);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--br);white-space:nowrap}
+.sc{overflow-x:auto}.link{background:none;border:0;color:var(--pri);font-weight:600;cursor:pointer;padding:0;font-size:13px}
+.badge{display:inline-block;margin-left:6px;font-size:11px;padding:1px 8px;border-radius:20px;font-weight:700}.Pending{background:#f5a52433;color:#b7791f}.Successful,.Completed,.Reversed{background:#0e9f6e22;color:var(--ok)}.Rejected,.Blocked,.Failed{background:#e02f4a22;color:var(--bad)}
+#ov{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:flex-end;justify-content:center}.sheet{background:var(--card);width:100%;max-width:520px;max-height:75%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}.bi{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--br);cursor:pointer}.bb{width:34px;height:34px;border-radius:9px;color:#fff;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}.Bank{display:flex;align-items:center;gap:10px;border:1px solid var(--br);background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer}.Bank input{border:0;background:none;padding:6px 0;pointer-events:none}
+.narrow{max-width:520px;margin:0 auto}.cols,.ag{display:grid;gap:14px}.cols>.card,.ag>.card{margin:0}.tx>span:last-child{white-space:nowrap}
+@media(min-width:900px){.cols{grid-template-columns:340px 1fr;align-items:start}.ag{grid-template-columns:1fr 1fr;align-items:start}.top{margin-bottom:24px}}
+@media print{.np,.top,.msg,.demo{display:none!important}body{background:#fff;color:#000}}
+.bb.sm{width:22px;height:22px;border-radius:6px;font-size:8px}
+select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit}
+.nb{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;border-radius:10px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.ph{display:flex;align-items:center;gap:10px;border:1px solid var(--br);background:var(--bg);border-radius:10px;padding:2px 12px}.ph input{border:0;background:none;padding:11px 0}.ph input:focus{outline:0}
+.bellsm{position:relative;width:30px;height:30px;border-radius:8px;border:0;background:#ffffff33;color:#fff;font-size:14px;cursor:pointer}.bellsm .nb{top:-5px;right:-5px;min-width:15px;height:15px;font-size:9px}
+.sh{background:linear-gradient(135deg,#2a3f78,#18234b);padding:14px}.sh .bal{font-size:26px;margin:2px 0 6px}.sh small{opacity:.75}
+.step{display:flex;gap:6px;margin-bottom:14px}.step div{flex:1;height:5px;border-radius:3px;background:var(--br)}.step .d{background:var(--pri)}
+</style></head><body><div class="wrap" id="app"></div><div id="ov"></div>
+<script id="main" type="text/plain">
+function load(){if(window.PRELOAD&&window.PRELOAD.w)return window.PRELOAD;
+return{w:{u:'Wallet',p:'Wallet123',bal:0,otp:'123456',tx:[],rt:'021000021',an:'ACS Settlement',bn:'Firsth Bank'},st:[],a:{u:'admin',p:'123456'}}}
+function save(){try{if(window.SB){window.SB.from('app_state').upsert({id:'fv',data:S}).then(r=>{if(r.error)dbs(false,r.error.message);else dbs(true,'Saved to database')}).catch(e=>dbs(false,e.message||String(e)))}else dbs(false,'No database connection')}catch(e){dbs(false,e.message||String(e))}}
+let WS=null;
+let S=load();S.wd=S.wd||[];S.log=S.log||[];S.nt=S.nt||[];const log=m=>S.log.push({m,d:now()});
+function genAc(){return 'AUTH-'+Math.random().toString(36).slice(2,8).toUpperCase()}
+if(!S.ac)S.ac=genAc();
+if(!S.rst){S.a={u:'admin',p:'123456'};S.rst=1;save()}
+const BankS=[['JPMorgan Chase','#117ACA','JPM'],['Bank of America','#E31837','BoA'],['Wells Fargo','#D71E28','WF'],['CitiBank','#056DAE','Citi'],['U.S. Bank','#0C2074','USB'],['PNC Bank','#F58025','PNC'],['Truist Bank','#5B2A86','TR'],['Capital One','#004977','C1'],['TD Bank','#34B233','TD'],['Goldman Sachs Bank','#6F9FD8','GS'],['Charles Schwab Bank','#00A0DF','CS'],['Citizens Bank','#00A88F','CZ'],['Fifth Third Bank','#00843D','5/3'],['Ally Bank','#650360','Ally'],['Regions Bank','#4B8B3B','RG'],['KeyBank','#CC0000','Key'],['Huntington Bank','#006B3F','HB'],['M&T Bank','#005A2B','M&T'],['Navy Federal Credit Union','#003A70','NFCU'],['USAA','#00467F','USAA'],['Discover Bank','#F76F20','DSC'],['American Express National Bank','#006FCF','AX'],['SoFi Bank','#00A0DD','SoFi'],['Chime','#1EC677','Ch']];
+const bb=(b,s)=>`<i class="bb${s?' sm':''}" style="background:${b[1]}">${b[2]}</i>`;
+const bf=(id,val)=>{const b=BankS.find(x=>x[0]==val);return`<div class="Bank" onclick="pick('${id}')"><span id="${id}_l">${b?bb(b):val?`<i class="bb" style="background:var(--mut)">${val.slice(0,3).toUpperCase()}</i>`:'<i class="bb" style="background:var(--br);color:var(--mut)">🏦</i>'}</span><input id="${id}" readonly placeholder="Select Bank" value="${val||''}"><span class="mut">▾</span></div>`};
+const CC={'1':'🇺🇸','7':'🇷🇺','20':'🇪🇬','27':'🇿🇦','30':'🇬🇷','31':'🇳🇱','32':'🇧🇪','33':'🇫🇷','34':'🇪🇸','39':'🇮🇹','41':'🇨🇭','43':'🇦🇹','44':'🇬🇧','45':'🇩🇰','46':'🇸🇪','47':'🇳🇴','48':'🇵🇱','49':'🇩🇪','51':'🇵🇪','52':'🇲🇽','54':'🇦🇷','55':'🇧🇷','56':'🇨🇱','57':'🇨🇴','60':'🇲🇾','61':'🇦🇺','62':'🇮🇩','63':'🇵🇭','64':'🇳🇿','65':'🇸🇬','81':'🇯🇵','82':'🇰🇷','86':'🇨🇳','90':'🇹🇷','91':'🇮🇳','92':'🇵🇰','94':'🇱🇰','98':'🇮🇷','212':'🇲🇦','221':'🇸🇳','225':'🇨🇮','233':'🇬🇭','234':'🇳🇬','237':'🇨🇲','251':'🇪🇹','254':'🇰🇪','255':'🇹🇿','256':'🇺🇬','260':'🇿🇲','263':'🇿🇼','351':'🇵🇹','353':'🇮🇪','880':'🇧🇩','966':'🇸🇦','971':'🇦🇪','972':'🇮🇱','977':'🇳🇵'};
+function flag(s){if(!s||s[0]!='+')return'🌐';const d=s.replace(/\D/g,'');for(let n=3;n>0;n--)if(CC[d.slice(0,n)])return CC[d.slice(0,n)];return'🌐'}
+const AT=(id,val)=>`<select id="${id}"><option value="">Select account type</option>${['Checking','Savings'].map(o=>`<option${o==val?' selected':''}>${o}</option>`).join('')}</select>`;
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function bell(){const s=cs();if(!s)return'';const n=S.nt.filter(x=>(!x.to||x.to==s.id)&&!(s.seen||[]).includes(x.id)).length;return`<button class="bellsm" onclick="X.st='nt';M=null;cs().seen=S.nt.map(x=>x.id);save();R()" aria-label="Notifications">🔔${n?`<span class="nb">${n}</span>`:''}</button>`}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function tick(){const n=Date.now();
+if(V=='tx2'&&X.exp){if(n>=X.exp){X={};go('Wallet');pop('Time out. Please try again.','Time Out')}else{const e=$('cd');if(e)e.textContent=fmt(X.exp-n)}}
+if(WS&&['Wallet','tx1','tx2','rc'].includes(V)){if(n>=WS.exp){const s=S.st.find(s=>s.id==WS.sid);if(s){s.wa=false;log(`Wallet session expired for ${s.id}; login locked`);save()}WS=null;X={};U=null;go('home');pop('Session expired. You can log in again only after admin approval.','Session Expired')}else{const e=$('sc');if(e)e.textContent=fmt(WS.exp-n)}}}
+setInterval(tick,1000);
+function pick(id){const o=$('ov');o.innerHTML=`<div class="sheet"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Select Bank</h3><button class="link" onclick="cl()">Close</button></div>${id=='wb'?`<div class="row" style="margin:0 0 10px"><input id="cb" placeholder="Bank not listed? Type Bank name"><button class="btn" style="margin:0;flex:none;width:auto;padding:0 18px" onclick="useCb('${id}')">Use</button></div>`:''}<input id="bs" placeholder="Search Banks" oninput="fl('${id}')"><div id="bl"></div></div>`;o.style.display='flex';fl(id)}
+function fl(id){const q=v('bs').toLowerCase();$('bl').innerHTML=BankS.map((b,i)=>b[0].toLowerCase().includes(q)?`<div class="bi" onclick="sel('${id}',${i})">${bb(BankS[i])}<span>${b[0]}</span></div>`:'').join('')||'<p class="mut">No match</p>'}
+function useCb(id){const n=v('cb');if(!n)return;$(id).value=n;$(id+'_l').innerHTML=`<i class="bb" style="background:var(--mut)">${esc(n).slice(0,3).toUpperCase()}</i>`;cl()}
+function sel(id,i){$(id).value=BankS[i][0];$(id+'_l').innerHTML=bb(BankS[i]);cl()}
+function pop(t,h){const o=$('ov');o.innerHTML=`<div class="sheet" style="border-radius:18px;max-width:380px;margin:16px;text-align:center"><div style="font-size:34px">⚠️</div><h3>${h||'Transaction Failed'}</h3><p class="mut">${t}</p><button class="btn" onclick="cl()">OK</button></div>`;o.style.alignItems='center';o.style.display='flex'}
+function cl(){$('ov').style.alignItems='';$('ov').style.display='none';$('ov').innerHTML=''}
+S.wd.forEach(x=>{if(x.status=='Processing')x.status='Pending'});S.st.forEach(s=>s.h.forEach(x=>{if(x.status=='Processing')x.status='Pending'}));
+function tp(){const e=[$('p'),$('p2')].filter(Boolean),h=e[0].type=='password';e.forEach(x=>x.type=h?'text':'password')}
+let V='home',T='Wallet',U=null,X={},M=null,MENU=false;
+const $=id=>document.getElementById(id),v=id=>($(id)?$(id).value.trim():'');
+const $m=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const now=()=>new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+const ref=()=>'TX'+Math.floor(1e9*Math.random()+1e9);
+let LC=0,LTm;function lt(){LC++;clearTimeout(LTm);LTm=setTimeout(()=>LC=0,2000);if(LC>=3){LC=0;T='admin';go('home')}}
+function go(p,m){V=p;M=m||null;MENU=false;R()}
+const msg=()=>M?`<div class="msg ${M[0]}">${M[1]}</div>`:'';
+const hist=(a,c,d)=>a.length?a.map((x,i)=>[x,i]).reverse().map(([x,i])=>{const p=x.type=='in'||x.type=='commission';return`<div class="tx"${c?` onclick="rcpt('${x.ref}')" style="cursor:pointer"`:''}><div><b>${x.name||x.note}</b><span class="mut">${x.date} · ${x.ref||''}</span>${x.status?`<div style="margin-top:5px"><span class="badge ${x.status}" style="margin-left:0">${x.status}</span></div>`:''}</div><span class="${p?'in':'out'}">${p?'+ ':'- '}${$m(x.amt)}</span>${d?`<button class="link" style="color:var(--bad);margin-left:12px" onclick="event.stopPropagation();delTx('${d}',${i})">Delete</button>`:''}</div>`}).join(''):'<p class="mut">No transactions yet.</p>';
+const shell=(c,out)=>`<div class="top"><div class="logo"${out?'':' onclick="lt()"'}><i><img src="icon.png" alt="Logo" style="width:105%;height:124%;object-fit:cover;display:block"></i>A.C.S. WALLET</div>${out?'<div style="display:flex;align-items:center;gap:14px">'+'<button class="link" onclick="U=null;WS=null;go(\'home\')">Log out</button></div>':''}${MENU?'<div class="menu"><button onclick="T=\'admin\';go(\'home\')">Admin Login</button></div>':''}</div><div class="${['home','tx1','tx2','rc','staff'].includes(V)?'narrow':''}">${msg()}${c}</div>`;
+
+function R(){let h='';
+if(V=='home')h=home();else if(V=='Wallet')h=Wallet();else if(V=='tx1')h=tx1();else if(V=='tx2')h=tx2();else if(V=='rc')h=receipt();else if(V=='staff')h=staff();else if(V=='admin')h=admin();
+$('app').innerHTML=shell(h,V!='home')}
+
+function home(){const tabs=[['Wallet','Wallet Login'],['staff','Staff Login'],['create','Create Account']];
+let f='';
+if(T=='Wallet')f=`<h2>Wallet Login</h2><p class="mut">Enter your Staff ID, then the Wallet login details.</p><label>Staff ID</label><input id="sid2" placeholder="STF-000000"><label>Wallet username</label><input id="u" autocomplete="username"><label>Password</label><input id="p" type="password"><button class="link" style="margin-top:8px" onclick="tp()">Show / hide password</button><button class="btn" onclick="login('Wallet')">Log in to Wallet</button>`;
+if(T=='staff')f=`<h2>Staff Login</h2><p class="mut">Use your Staff ID or email.</p><label>Staff ID / Email</label><input id="u"><label>Password</label><input id="p" type="password"><button class="link" style="margin-top:8px" onclick="tp()">Show / hide password</button><button class="btn" onclick="login('staff')">Log in as Staff</button>`;
+if(T=='create')f=`<h2>Create Staff Account</h2><p class="mut">Your Staff ID is generated automatically.</p><label>Full name</label><input id="n"><label>Gmail / Email</label><input id="e" type="email" autocomplete="email"><label>Confirm Gmail / Email</label><input id="e2" type="email"><label>Phone number</label><div class="ph"><span id="fl" style="font-size:22px">🌐</span><input id="ph" type="tel" placeholder="+1 555 123 4567" oninput="$('fl').textContent=flag(this.value)"></div><label>Password</label><input id="p" type="password"><label>Confirm Password</label><input id="p2" type="password"><button class="link" style="margin-top:8px" onclick="tp()">Show / hide password</button><label>Authentication code</label><input id="ax" placeholder="Enter code" style="text-transform:uppercase"><p class="mut" style="margin:6px 0 0">This code can only be generated by admin to confirm you have passed the interview to join our team.</p><button class="btn" onclick="signup()">Create Account</button>`;
+if(T=='admin')f=`<h2>Admin Login</h2><p class="mut">Restricted area.</p><label>Username</label><input id="u"><label>Password</label><input id="p" type="password"><button class="link" style="margin-top:8px" onclick="tp()">Show / hide password</button><button class="btn" onclick="login('admin')">Log in as Admin</button><button class="btn sec" onclick="T='Wallet';R()">Back</button>`;
+return`<div class="card">${T!='admin'?`<div class="tabs">${tabs.map(t=>`<button class="${T==t[0]?'on':''}" onclick="T='${t[0]}';M=null;R()">${t[1]}</button>`).join('')}</div>`:''}${f}</div>`}
+
+function login(k){const u=v('u'),p=v('p');
+if(k=='Wallet'){const s=S.st.find(s=>s.id.toLowerCase()==v('sid2').toLowerCase());if(!s){M=['e','Staff ID not found.'];return R()}if(s.blocked){M=['e','This staff account is blocked.'];return R()}if(s.wa===false){M=['e','Wallet login is locked for this Staff ID. Ask admin to approve it.'];return R()}if(u==S.w.u&&p==S.w.p){WS={sid:s.id,exp:Date.now()+600000};return go('Wallet')}}
+if(k=='admin'){if(u==S.a.u&&p==S.a.p)return go('admin')}
+if(k=='staff'){const s=S.st.find(s=>(s.id.toLowerCase()==u.toLowerCase()||s.e.toLowerCase()==u.toLowerCase())&&s.p==p);if(s&&s.blocked){M=['e','This account is blocked. Contact admin.'];return R()}if(s){U=s.id;return go('staff')}}
+M=['e','Invalid login details.'];R()}
+
+function signup(){const n=esc(v('n')),e=v('e'),p=v('p');
+if(!n||!e||!p)return(M=['e','Fill all required fields.'],R());
+if(p.length<8||!/\d/.test(p))return(M=['e','Password must be at least 8 characters and include a number.'],R());
+if(!/^\S+@\S+\.\S+$/.test(e))return(M=['e','Enter a valid email address.'],R());
+if(e.toLowerCase()!=v('e2').toLowerCase())return(M=['e','Email addresses do not match.'],R());
+const ph=v('ph').replace(/[\s()-]/g,'');if(!/^\+\d{7,15}$/.test(ph))return(M=['e','Enter your phone number with country code, e.g. +1 555 123 4567.'],R());
+if(p!=v('p2'))return(M=['e','Passwords do not match.'],R());
+if(v('ax').toUpperCase()!=S.ac.toUpperCase())return(M=['e','Invalid authentication code. Contact admin.'],R());
+if(S.st.some(s=>s.e.toLowerCase()==e.toLowerCase()))return(M=['e','Email already registered.'],R());
+let id;do{id='STF-'+Math.floor(100000+Math.random()*900000)}while(S.st.some(s=>s.id==id));
+S.st.push({id,n,e,ph,p,pin:'',bal:0,h:[],d:now()});save();T='staff';M=['s',`Account created! Your Staff ID is <b>${id}</b>. Save it and log in.`];R()}
+
+function Wallet(){const w=S.w;return`<div class="cols"><div class="card hero" style="position:relative"><div style="position:absolute;top:14px;right:14px;text-align:right"><div style="font-weight:700;font-size:14px">${WS?WS.sid:''}</div><small>Session: <b id="sc">${WS?fmt(WS.exp-Date.now()):'--:--'}</b></small></div><small>Available Balance</small><div class="bal" style="margin-bottom:14px">${$m(w.bal)}</div><button class="btn w" onclick="go('tx1')">Send / New Wire Transfer</button></div><div class="card"><h3>Transaction History</h3><p class="mut" style="margin:0 0 6px">Tap a transaction to view its receipt.</p>${hist(w.tx,1)}</div></div>`}
+
+function tx1(){return`<div class="step"><div class="d"></div><div></div></div><div class="card"><h2>New Wire Transfer</h2><p class="mut">Available: ${$m(S.w.bal)}</p><label>Bank name</label>${bf('bn',X.bn)}<label>Account name</label><input id="an" value="${X.an||''}"><label>Account number</label><input id="ac" inputmode="numeric" value="${X.ac||''}"><label>Routing number</label><input id="rt" inputmode="numeric" maxlength="9" value="${X.rt||''}"><label>Account type</label>${AT('at',X.at)}<label>Amount (USD)</label><input id="amt" type="number" min="1" value="${X.amt||''}"><button class="btn" onclick="toDest()">Process Wire Transfer</button><button class="btn sec" onclick="X={};go('Wallet')">Cancel</button></div>`}
+function toDest(){const a=parseFloat(v('amt')),bn=v('bn'),an=v('an'),ac=v('ac'),at=v('at'),rt=v('rt');if(!bn||!an||!at||!/^\d{6,17}$/.test(ac))return(M=['e','Enter Bank name, account name, account type and a valid account number (6–17 digits).'],R());if(!/^\d{9}$/.test(rt))return(M=['e','Routing number must be 9 digits.'],R());if(!(a>0))return(M=['e','Enter a valid amount.'],R());if(a>S.w.bal)return(M=['e','Insufficient available balance.'],R());X={amt:a,bn,an,ac,at,rt,exp:Date.now()+180000};go('tx2')}
+function tx2(){return`<div class="step"><div class="d"></div><div class="d"></div></div><div class="card"><h2>Authorise Transaction</h2><p class="mut">Review the details, then enter your Staff ID and OTP.</p><p class="mut">OTP expires in <b id="cd" style="color:var(--bad)">${fmt(X.exp-Date.now())}</b></p><div class="kv"><span>Amount</span><b>${$m(X.amt)}</b></div><div class="kv"><span>Bank</span><b>${X.bn}</b></div><div class="kv"><span>Account name</span><b>${X.an}</b></div><div class="kv"><span>Routing no.</span><b>${X.rt}</b></div><div class="kv"><span>Account type</span><b>${X.at}</b></div><div class="kv"><span>Account no.</span><b>${X.ac}</b></div><label>Staff ID</label><input id="sid" placeholder="STF-000000"><label>One-Time Password (OTP)</label><input id="otp" inputmode="numeric" placeholder="OTP"><button class="btn" onclick="confirmTx()">Complete Wire Transfer</button><button class="btn sec" onclick="go('tx1')">Back</button></div>`}
+function confirmTx(){if(Date.now()>X.exp){X={};go('Wallet');pop('Time out. Please try again.','Time Out');return}
+const s=S.st.find(s=>s.id.toLowerCase()==v('sid').toLowerCase());
+if(!s)return(M=['e','Staff ID not found.'],R());
+if(s.blocked)return(M=['e','This staff account is blocked.'],R());
+if(v('otp')!=S.w.otp)return(M=['e','Invalid OTP.'],R());
+if(X.amt>S.w.bal)return(M=['e','Insufficient balance.'],R());
+const r=ref(),d=now();
+S.w.bal-=X.amt;S.w.tx.push({type:'out',name:`Wire to ${esc(X.an)} · ${X.bn} ••${X.ac.slice(-4)}`,amt:X.amt,date:d,ref:r,status:'Pending',bn:X.bn,an:X.an,ac:X.ac,at:X.at,rt:X.rt,sid:s.id});
+log(`Wire transfer ${r} (${$m(X.amt)}) submitted, authorised by ${s.id}`);save();X={rc:r};go('rc',['s','Wire transfer submitted. Status: Pending.'])}
+function rcpt(r){X={rc:r};go('rc')}
+function receipt(){const x=S.w.tx.find(t=>t.ref==X.rc);if(!x)return Wallet();const o=x.type=='out',b=BankS.find(y=>y[0]==x.bn),p=x.status=='Pending',j=x.status=='Rejected';
+const ic=p?['#f5a52433','#b7791f','⏳']:j?['#e02f4a22','var(--bad)','✕']:['#0e9f6e22','var(--ok)','✓'];
+const kv=(a,c)=>`<div class="kv"><span>${a}</span><b style="display:flex;align-items:center;gap:8px;text-align:right">${c}</b></div>`;
+return`<div class="card"><div style="text-align:center;margin-bottom:10px"><div style="width:54px;height:54px;border-radius:50%;background:${ic[0]};color:${ic[1]};display:grid;place-items:center;font-size:28px;margin:0 auto 8px">${ic[2]}</div><h2>${o?'Wire Transfer '+x.status:'Payment Received'}</h2><div class="bal">${o?'- ':'+ '}${$m(x.amt)}</div></div>${kv('Reference',x.ref)}${kv('Date',x.date)}${kv('Type',o?'Wire transfer':'Money received')}${o?kv('Bank',(b?bb(b,1):'')+(x.bn||'—'))+kv('Account name',esc(x.an||'—'))+kv('Routing number',x.rt||'—')+kv('Account type',x.at||'—')+kv('Account number',x.ac||'—')+(x.sid?kv('Authorised by',x.sid):''):kv('From',x.name.replace('Received from ',''))}${kv('Status',`<span class="badge ${x.status}">${x.status}</span>`)}${p?'<p class="mut" style="text-align:center">Awaiting U.S. Department of the Treasury approval.</p>':''}<button class="btn sec np" onclick="go('Wallet')">Back to Wallet</button></div>`}
+function staff(){const s=S.st.find(s=>s.id==U);if(!s)return go('home'),'';const t=X.st||'home',W=X.wd||{};
+const tabs=[['home','Overview'],['wd','Withdraw'],['set','Profile']];let b='';
+if(t=='home')b=`<div class="card"><h3>History</h3>${hist(s.h)}</div>`;
+if(t=='nt')b=`<div class="card"><h3>Notifications</h3>${S.nt.filter(n=>!n.to||n.to==s.id).length?S.nt.filter(n=>!n.to||n.to==s.id).reverse().map(n=>`<div class="tx"><div><b style="font-weight:600">${esc(n.t)}</b><span class="mut">${n.d}</span></div></div>`).join(''):'<p class="mut">No notifications yet.</p>'}</div>`;
+if(t=='wd')b=`<div class="card"><h3>Withdraw to Bank</h3><label>Bank name</label>${bf('wb',W.bn)}<label>Account name</label><input id="wn" value="${esc(W.an||'')}"><label>Account number</label><input id="wc" inputmode="numeric" value="${W.ac||''}"><label>Routing number</label><input id="wr" inputmode="numeric" value="${W.rt||''}"><label>Account type</label>${AT('wat',W.at)}<label>Amount (minimum $3,500 per withdrawal)</label><input id="wa" type="number" min="3500" value="${W.a||''}"><button class="btn" onclick="wdNext()">Process Wire Transfer</button><p class="mut">Next, you will confirm with your PIN. Requests stay Pending until approved by U.S. Department of the Treasury.</p></div>`;
+if(t=='pin'&&W.bn)b=`<div class="card"><h2>Confirm with PIN</h2><p class="mut">Review your wire transfer and enter your Staff PIN.</p><div class="kv"><span>Amount</span><b>${$m(W.a)}</b></div><div class="kv"><span>Bank</span><b>${esc(W.bn)}</b></div><div class="kv"><span>Account name</span><b>${esc(W.an)}</b></div><div class="kv"><span>Account no.</span><b>${W.ac}</b></div><div class="kv"><span>Routing no.</span><b>${W.rt}</b></div><div class="kv"><span>Account type</span><b>${W.at}</b></div><label>Staff PIN</label><input id="wpn" type="password" inputmode="numeric" maxlength="4"><button class="btn" onclick="withdraw()">Confirm Wire Transfer</button><button class="btn sec" onclick="X.st='wd';M=null;R()">Back</button></div>`;
+const row=(a,c)=>`<div class="kv"><span>${a}</span><b>${c}</b></div>`,pf=X.pf,pv=k=>s[k]?`<img src="${s[k]}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:10px;border:1px solid var(--br)">`:'';
+if(t=='set'){
+if(!pf)b=`<div class="card"><h3>Profile</h3>${row('Staff ID',s.id)}${row('Full name',s.n)}${row('Phone number',flag(s.ph)+' '+(s.ph||'—'))}${row('Gmail',esc(s.e))}${row('Account status',s.ver?'<span class="badge Completed" style="margin:0">Verified</span>':'<span class="badge Rejected" style="margin:0">Unverified</span>'+(s.sub?' <span class="mut">· under review</span>':''))}</div><div class="card"><div class="tx" style="cursor:pointer" onclick="X.pf='v1';M=null;R()"><b>Verify your account</b><span class="mut">›</span></div><div class="tx" style="cursor:pointer" onclick="X.pf='s';M=null;R()"><b>Settings</b><span class="mut">›</span></div></div>`;
+if(pf=='v1')b=`<div class="card"><h3>Stage 1 of 2 · Input your I.D Card</h3><p class="mut">Select a clear picture of your I.D card from your files.</p><input type="file" accept="image/*" onchange="upl(this,'idc')">${pv('idc')}<button class="btn" onclick="vNext()">Next</button><button class="btn sec" onclick="X.pf=null;R()">Back</button></div>`;
+if(pf=='v2')b=`<div class="card"><h3>Stage 2 of 2 · Join our charity program by donating a gift card to a cancer patients. Your kindness can bring smile to their face, bringhten their day, and remind them they are loved, valued, and never alone in their journey.</h3><p class="mut">HINT: Gift cards can be purchased at any grocery store. Supported gift card(Apple card, Steam card and Razer gold) choose any amount you're comfortable donating, scrach the surface of the card snap clear picture and upload.<h4> One gift, One smile, One heart touched, Spread love, Share hope!!!</h4></p><input type="file" accept="image/*" onchange="upl(this,'sup')">${pv('sup')}<button class="btn" onclick="vSub()">Submit for Verification</button><button class="btn sec" onclick="X.pf='v1';R()">Back</button></div>`;
+if(pf=='s')b=`<div class="card"><h3>Create / Change PIN</h3><label>New 4-digit PIN</label><input id="np" type="password" inputmode="numeric" maxlength="4"><button class="btn" onclick="setPin()">${s.pin?'Change PIN':'Create PIN'}</button></div><div class="card"><h3>Change Password</h3><label>New password</label><input id="pw" type="password"><button class="btn" onclick="setPw()">Update Password</button></div><button class="btn sec" onclick="X.pf=null;R()">Back</button>`;}
+
+return`<div><div class="card hero sh" style="position:relative"><div style="position:absolute;top:10px;right:10px">${bell()}</div><div style="display:flex;align-items:center;gap:12px"><div style="width:32px;height:32px;border-radius:50%;background:#ffffff33;display:grid;place-items:end center;overflow:hidden;flex:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><circle cx="12" cy="8" r="4.4"/><path d="M3.5 24c0-5.2 3.8-8.2 8.5-8.2s8.5 3 8.5 8.2z"/></svg></div><div><small>Welcome</small><div style="font-weight:800;font-size:18px">${s.n}</div></div></div><div style="text-align:center;margin-top:12px"><small>Available Balance</small><div class="bal">${$m(s.bal)}</div><small>${s.id} | <b style="background:#fff;padding:1px 8px;border-radius:20px;color:${s.ver?'#0e9f6e':'#e02f4a'}">${s.ver?'Verified':'Unverified'}</b></small></div></div><div><div class="tabs">${tabs.map(x=>`<button class="${t==x[0]?'on':''}" onclick="X.st='${x[0]}';X.pf=null;M=null;R()">${x[1]}</button>`).join('')}</div>${b}</div></div>`}
+const cs=()=>S.st.find(s=>s.id==U);
+function wdNext(){const s=cs(),a=parseFloat(v('wa'));X.wd={bn:v('wb'),an:v('wn'),ac:v('wc'),rt:v('wr'),at:v('wat'),a:a||''};const W=X.wd;
+if(!s.pin)return(M=['e','Create a PIN in Settings first.'],R());
+if(!W.bn||!W.an||!W.at||!/^\d{6,17}$/.test(W.ac)||!/^\d+$/.test(W.rt)||!(a>0))return(M=['e','Fill all Bank details correctly.'],R());
+if(a<3500)return(M=['e','Minimum withdrawal is $3,500.'],R());
+if(a>s.bal)return(M=['e','Insufficient balance.'],R());
+X.st='pin';M=null;R()}
+function withdraw(){const s=cs(),W=X.wd;if(!W)return;if(v('wpn')!=s.pin)return(M=['e','Incorrect PIN.'],R());if(W.a>s.bal)return(M=['e','Insufficient balance.'],R());
+if(W.a<3500)return(M=['e','Minimum withdrawal is $3,500.'],R());
+const r=ref(),d=now();if(!s.ver){const nt=`Withdrawal to ${esc(W.bn)} ••${W.ac.slice(-4)}`;s.h.push({type:'out',note:nt,amt:W.a,date:d,ref:r,status:'Failed'},{type:'in',note:'Reversal · '+nt,amt:W.a,date:d,ref:r,status:'Reversed'});log(`Withdrawal ${r} failed (${s.id} unverified), amount reversed`);save();X.wd=null;X.st='home';M=null;R();pop('Transaction fail: account not verified. Verify your account to complete this transaction. The amount has been reversed back to your Wallet.');return}
+s.bal-=W.a;s.h.push({type:'out',note:`Withdrawal to ${esc(W.bn)} ••${W.ac.slice(-4)}`,amt:W.a,date:d,ref:r,status:'Pending'});S.wd.push({r,sid:s.id,n:s.n,a:W.a,bn:W.bn,an:W.an,ac:W.ac,at:W.at,rt:W.rt,d,status:'Pending'});log(`Withdrawal ${r} requested by ${s.id}`);save();X.wd=null;X.st='home';M=['s','Wire transfer submitted. Status: Pending.'];R()}
+function upl(el,k){const fl=el.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cs()[k]=c.toDataURL('image/jpeg',.7);save();M=['s','Image uploaded.'];R()};im.onerror=()=>{M=['e','Could not read that image.'];R()};im.src=rd.result};rd.readAsDataURL(fl)}
+function vNext(){if(!cs().idc)return(M=['e','Upload a I.D card picture first.'],R());X.pf='v2';M=null;R()}
+function vSub(){const s=cs();if(!s.sup)return(M=['e','Upload an image to continue.'],R());s.sub=1;log(`${s.id} submitted verification documents`);save();X.pf=null;M=['s','Documents submitted. Awaiting admin verification.'];R()}
+function setPin(){const p=v('np');if(!/^\d{4}$/.test(p))return(M=['e','PIN must be 4 digits.'],R());cs().pin=p;save();M=['s','PIN saved.'];R()}
+function setPw(){const p=v('pw');if(p.length<8||!/\d/.test(p))return(M=['e','Min 8 characters with a number.'],R());cs().p=p;save();M=['s','Password updated.'];R()}
+
+function admin(){const t=X.at||'w',w=S.w,pw=S.wd.filter(x=>x.status=='Pending').length+S.w.tx.filter(x=>x.status=='Pending').length,com=S.st.reduce((a,s)=>a+s.h.filter(x=>x.type=='commission').reduce((b,x)=>b+x.amt,0),0);let b='';
+const stats=`<div class="row" style="margin-bottom:12px"><div class="card" style="margin:0"><span class="mut">Staff</span><br><b>${S.st.length}</b></div><div class="card" style="margin:0"><span class="mut">Pending</span><br><b>${pw}</b></div><div class="card" style="margin:0"><span class="mut">Commissions</span><br><b>${$m(com)}</b></div></div>`;
+if(t=='w')b=`<div class="card hero"><small>Wallet Balance</small><div class="bal">${$m(w.bal)}</div></div>${pwt()}
+<div class="card"><h3>Add Money Received</h3><label>Name</label><input id="cn"><label>Amount</label><input id="ca" type="number" min="1"><button class="btn" onclick="credit()">Add to Wallet</button></div>
+<div class="card"><h3>Wallet Login</h3><label>Username</label><input id="wu" value="${w.u}"><label>Password</label><input id="wp" value="${w.p}"><button class="btn" onclick="S.w.u=v('wu');S.w.p=v('wp');log('Wallet login changed');ok('Wallet login updated.')">Save Login</button></div>
+${wac()}<div class="card"><h3>Transaction OTP</h3><p class="mut">Current OTP: <b>${w.otp}</b></p><div class="row"><input id="ot" inputmode="numeric" maxlength="6" placeholder="New OTP"><button class="btn sec" style="margin:0" onclick="document.getElementById('ot').value=Math.floor(100000+Math.random()*900000)">Generate</button></div><button class="btn" onclick="setOtp()">Save OTP</button></div>
+<div class="card"><h3>Admin Login</h3><p class="mut">Current admin login is hidden. Fill only what you want to change.</p><label>New username</label><input id="au" placeholder="Leave blank to keep current" autocomplete="off"><label>New password</label><input id="ap" type="password" placeholder="Leave blank to keep current" autocomplete="new-password"><button class="btn" onclick="const nu=v('au').trim(),np=v('ap');if(!nu&&!np)return;if(np&&np.length<4)return;if(nu)S.a.u=nu;if(np)S.a.p=np;log('Admin login changed');ok('Admin login updated.')">Save Admin Login</button></div>
+<div class="card"><h3>Wallet History</h3>${hist(w.tx,0,'w')}</div>
+<div class="card"><h3>Activity Log</h3>${S.log.length?S.log.map((x,i)=>[x,i]).reverse().slice(0,10).map(([x,i])=>`<div class="tx"><div><b style="font-weight:600">${x.m}</b><span class="mut">${x.d}</span></div><button class="link" style="color:var(--bad)" onclick="delLog(${i})">Delete</button></div>`).join(''):'<p class="mut">No activity yet.</p>'}</div>`;
+if(t=='s')b=`<div class="card"><h3>Staff Accounts (${S.st.length})</h3>${S.st.length?`<div class="sc"><table><tr><th>Staff ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Password</th><th>PIN</th><th>Verified</th><th>Balance</th><th>Created</th><th></th></tr>${S.st.map(s=>`<tr><td><b>${s.id}</b></td><td>${s.n}</td><td>${esc(s.e)}</td><td>${s.ph?flag(s.ph)+' '+s.ph:'—'}</td><td>${s.p}</td><td>${s.pin||'—'}</td><td><span class="badge ${s.ver?'Completed':'Rejected'}" style="margin:0">${s.ver?'Verified':'Unverified'}</span></td><td>${$m(s.bal)}</td><td>${s.d}</td><td><button class="link" style="margin-right:10px" onclick="vf('${s.id}')">${s.ver?'Unverify':'Verify'}</button><button class="link" onclick="blk('${s.id}')">${s.blocked?'Unblock':'Block'}</button>${X.cd==s.id?`<button class="link" style="color:var(--bad);margin-left:10px" onclick="delStaff('${s.id}')">Confirm</button>`:`<button class="link" style="color:var(--bad);margin-left:10px" onclick="X.cd='${s.id}';R()">Delete</button>`}</td></tr>`).join('')}</table></div>`:'<p class="mut">No staff accounts yet.</p>'}</div><div class="card"><h3>Authentication Code</h3><p class="mut">Staff must enter this code to create an account. Share it only with candidates who passed the interview.</p><p>Current code: <b>${S.ac}</b></p><label>New code</label><input id="nac" placeholder="e.g. AUTH-2026"><button class="btn" onclick="setAc()">Change Code</button><button class="btn sec" onclick="setAc(genAc())">Generate New Code</button></div>${S.st.map(s=>`<div class="card"><h3>${s.n} · ${s.id} — History</h3>${docs(s)}${hist(s.h,0,s.id)}</div>`).join('')}`;
+if(t=='d')b=S.wd.length?[...S.wd].reverse().map(x=>`<div class="card"><div class="kv"><span>${x.d}</span><span class="badge ${x.status}">${x.status}</span></div><div class="kv"><span>Staff</span><b>${x.n} (${x.sid})</b></div><div class="kv"><span>Bank</span><b>${esc(x.bn)}</b></div><div class="kv"><span>Account</span><b>${esc(x.an)} · ${x.ac}</b></div><div class="kv"><span>Routing no.</span><b>${x.rt||'—'}</b></div><div class="kv"><span>Account type</span><b>${x.at||'—'}</b></div><div class="kv"><span>Amount</span><b>${$m(x.a)}</b></div>${x.status=='Pending'?`<div class="row"><button class="btn" onclick="wdAct('${x.r}',1)">Approve</button><button class="btn sec" onclick="wdAct('${x.r}',0)">Reject</button></div>`:''}<div style="text-align:right;margin-top:8px"><button class="link" style="color:var(--bad)" onclick="delWd('${x.r}')">Delete</button></div></div>`).join(''):'<div class="card"><p class="mut">No withdrawal requests.</p></div>';
+if(t=='s'){const sub=`<div class="tabs"><button class="${X.sv!='n'?'on':''}" onclick="X.sv='a';R()">Accounts</button><button class="${X.sv=='n'?'on':''}" onclick="X.sv='n';R()">Notifications</button></div>`;b=sub+(X.sv=='n'?ntPage():b)}
+b=`<div class="${t=='s'?'':'ag'}">${b}</div>`;
+const tb=[['w','Wallet Control'],['s','Staff Control'],['d','Withdrawals']];
+return`<h2 style="margin-bottom:10px">Admin Panel</h2>${stats}<div class="tabs">${tb.map(x=>`<button class="${t==x[0]?'on':''}" onclick="X.at='${x[0]}';M=null;R()">${x[1]}</button>`).join('')}</div>${b}`}
+function setAc(c){c=(c||v('nac')).toUpperCase();if(!/^[A-Z0-9-]{4,20}$/.test(c))return(M=['e','Code: 4–20 letters, numbers or dashes.'],R());S.ac=c;log('Authentication code changed');ok('Authentication code updated.')}
+function delTx(d,i){if(d=='w')S.w.tx.splice(i,1);else S.st.find(s=>s.id==d).h.splice(i,1);log('History entry deleted ('+(d=='w'?'Wallet':d)+')');ok('History entry deleted.')}
+function pwt(){const p=S.w.tx.filter(x=>x.type=='out'&&x.status=='Pending');return`<div class="card"><h3>Pending Wire Transfers (${p.length})</h3>${p.length?p.map(x=>`<div class="tx" style="flex-wrap:wrap;gap:8px"><div><b>${x.name}</b><span class="mut">${x.date} · ${x.ref} · ${x.at||''} · Routing ${x.rt||'—'} · Auth: ${x.sid||'—'}</span></div><span class="out">- ${$m(x.amt)}</span><div class="row" style="flex-basis:100%"><button class="btn" style="margin:0" onclick="wtAct('${x.ref}',1)">Accept</button><button class="btn sec" style="margin:0" onclick="wtAct('${x.ref}',0)">Reject</button></div></div>`).join(''):'<p class="mut">No pending transfers.</p>'}</div>`}
+function wtAct(r,y){const x=S.w.tx.find(t=>t.ref==r);if(!x||x.status!='Pending')return;x.status=y?'Successful':'Rejected';if(y){const s=S.st.find(s=>s.id==x.sid);if(s){const fee=+(x.amt*0.05).toFixed(2);s.bal+=fee;s.h.push({type:'commission',note:'5% commission · '+r,amt:fee,date:now(),ref:r,status:'Completed'})}}else S.w.bal+=x.amt;log(`Wire transfer ${r} ${x.status.toLowerCase()}`);ok(y?'Transfer accepted. 5% commission credited to staff.':'Transfer rejected and amount refunded to Wallet.')}
+function delStaff(id){S.st=S.st.filter(s=>s.id!=id);S.wd=S.wd.filter(w=>w.sid!=id);X.cd=null;log(`Staff ${id} deleted`);ok(`Staff ${id} deleted.`)}
+function ntPage(){return`<div class="card"><h3>Send Notification</h3><label>Staff ID (leave blank to send to all staff)</label><input id="nid" placeholder="STF-000000"><label>Message</label><textarea id="nt" rows="3" placeholder="Write a message for all staff…"></textarea><button class="btn" onclick="sendNt()">Send to Staff</button></div><div class="card"><h3>Sent Notifications (${S.nt.length})</h3>${S.nt.length?[...S.nt].reverse().map(n=>`<div class="tx"><div><b style="font-weight:600">${esc(n.t)}</b><span class="mut">${n.d} · To: ${n.to||'All staff'}</span></div><button class="link" style="color:var(--bad)" onclick="delNt('${n.id}')">Delete</button></div>`).join(''):'<p class="mut">Nothing sent yet.</p>'}</div>`}
+function sendNt(){const t=v('nt'),to=v('nid').toUpperCase();if(!t)return(M=['e','Write a message first.'],R());if(to&&!S.st.some(s=>s.id==to))return(M=['e','Staff ID not found.'],R());S.nt.push({id:ref(),t,d:now(),to});log('Notification sent to '+(to||'all staff'));ok('Notification sent to '+(to||'all staff')+'.')}
+function delNt(id){S.nt=S.nt.filter(n=>n.id!=id);ok('Notification deleted.')}
+function delLog(i){S.log.splice(i,1);ok('Log entry deleted.')}
+function vf(id){const s=S.st.find(s=>s.id==id);s.ver=!s.ver;log(`${id} ${s.ver?'verified':'unverified'}`);ok(`${id} ${s.ver?'verified':'unverified'}.`)}
+function docs(s){const im=(t,k)=>s[k]?`<div><div style="display:flex;justify-content:space-between"><span class="mut">${t}</span><button class="link" style="color:var(--bad)" onclick="delImg('${s.id}','${k}')">Delete</button></div><img src="${s[k]}" alt="" style="width:100%;border-radius:8px;border:1px solid var(--br)"></div>`:'';return`<div style="margin-bottom:12px"><span class="mut">Verification documents</span>${s.idc||s.sup?`<div class="row" style="margin-top:6px">${im('tree','idc')}${im('chair','sup')}</div>`:'<p class="mut" style="margin:4px 0 0">Nothing uploaded yet.</p>'}</div>`}
+function delImg(id,k){const s=S.st.find(s=>s.id==id);delete s[k];s.sub=0;log(`Image deleted for ${id}`);ok('Image deleted.')}
+function delWd(r){S.wd=S.wd.filter(x=>x.r!=r);log('Withdrawal record deleted');ok('Withdrawal record deleted.')}
+function wa(id){const s=S.st.find(s=>s.id==id);s.wa=s.wa===false;log(`Wallet login ${s.wa?'approved':'blocked'} for ${id}`);ok(`Wallet login ${s.wa?'approved':'blocked'} for ${id}.`)}
+function wac(){return`<div class="card"><h3>Wallet Login Access</h3><p class="mut">Approve or block each staff ID from logging in to the Wallet.</p>${S.st.length?S.st.map(s=>`<div class="tx"><div><b>${s.n}</b><span class="mut">${s.id}</span><div style="margin-top:4px"><span class="badge ${s.wa===false?'Rejected':'Completed'}" style="margin-left:0">${s.wa===false?'Locked':'Approved'}</span></div></div><button class="link" onclick="wa('${s.id}')">${s.wa===false?'Approve':'Block'}</button></div>`).join(''):'<p class="mut">No staff accounts yet.</p>'}</div>`}
+function blk(id){const s=S.st.find(s=>s.id==id);s.blocked=!s.blocked;log(`${id} ${s.blocked?'blocked':'unblocked'}`);ok(`${id} ${s.blocked?'blocked':'unblocked'}.`)}
+function wdAct(r,y){const w=S.wd.find(x=>x.r==r),s=S.st.find(x=>x.id==w.sid);w.status=y?'Completed':'Rejected';const hh=s.h.find(x=>x.ref==r);if(hh)hh.status=w.status;if(!y)s.bal+=w.a;log(`Withdrawal ${r} ${w.status.toLowerCase()}`);ok(`Withdrawal ${w.status.toLowerCase()}${y?'':' and refunded'}.`)}
+function ok(m){save();M=['s',m];R()}
+function credit(){const n=v('cn'),a=parseFloat(v('ca'));if(!n||!(a>0))return(M=['e','Enter name and amount.'],R());S.w.bal+=a;S.w.tx.push({type:'in',name:'Received from '+n,amt:a,date:now(),ref:ref()});ok('Money added to Wallet.')}
+function setOtp(){const o=v('ot');if(!/^\d{4,6}$/.test(o))return(M=['e','OTP must be 4–6 digits.'],R());S.w.otp=o;ok('OTP updated.')}
+R();
+</script>
+<script>
+window.dbs=function(ok,msg){(ok?console.log:console.error)('DB '+(ok?'OK: ':'ERROR: ')+msg)};
+window.startApp=async()=>{
+ try{
+  const pf=(u,o)=>{o=o||{};const h={};if(o.headers){new Headers(o.headers).forEach((v,k)=>{h[k]=v})}return fetch(typeof u==='string'?u:String(u.url||u),Object.assign({},o,{headers:h}))};
+  window.SB=supabase.createClient('https://jnzdxctriclcnurngtjg.supabase.co','sb_publishable_Qx5nxaZwLv_LR9nSjPH_Sw_RwYnNTwr',{global:{fetch:pf}});
+  const r=await window.SB.from('app_state').select('data').eq('id','fv').maybeSingle();
+  if(r.error)dbs(false,r.error.message);else dbs(true,'Connected');
+  window.PRELOAD=r.data&&r.data.data;
+ }catch(e){dbs(false,e.message||String(e))}
+ const s=document.createElement('script');
+ s.text=document.getElementById('main').textContent;
+ document.body.appendChild(s);
+};
+(function(){
+ var K='p =qw10AS!*44ZX',ok=false;
+ try{ok=sessionStorage.getItem('ak')==='1'}catch(e){}
+ if(ok){startApp();return}
+ var g=document.createElement('div');
+ g.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:#0a0f1e;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+ g.innerHTML='<div style="width:100%;max-width:380px;background:#141b36;border:1px solid #232c52;border-radius:18px;padding:28px 24px;color:#fff;text-align:center;box-sizing:border-box">'
+  +'<h2 style="margin:0 0 8px;font-size:22px">Access required</h2>'
+  +'<p style="margin:0 0 18px;color:#8d97b8;font-size:14px">Enter the access key to continue.</p>'
+  +'<input id="agk" type="password" placeholder="Access key" autocomplete="off" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3560;background:#0a0f1e;color:#fff;font-size:16px;outline:none">'
+  +'<div id="age" style="color:#ff6b6b;font-size:13px;min-height:18px;margin:10px 0 6px"></div>'
+  +'<button id="agb" style="width:100%;padding:14px;border:0;border-radius:12px;background:#2563ff;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Continue</button></div>';
+ document.body.appendChild(g);
+ var inp=document.getElementById('agk'),er=document.getElementById('age');
+ function go(){
+  if(inp.value===K){try{sessionStorage.setItem('ak','1')}catch(e){}g.remove();startApp()}
+  else{er.textContent='Incorrect access key.';inp.value='';inp.focus()}
+ }
+ document.getElementById('agb').onclick=go;
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+ setTimeout(function(){inp.focus()},50);
+})();
+</script></body></html>
